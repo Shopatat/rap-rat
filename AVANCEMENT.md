@@ -8,8 +8,18 @@ Carnet de bord du projet : où on en est, ce qui est décidé, ce qui vient apr�
 **Le mangeage du fromage, au plus près de la cassette** (05/12/2026). Fabien : « l'objectif est
 surtout de mettre en place le mangeage de fromage de manière optimale ». C'est la piste qui
 était gardée en réserve : copier les vraies silhouettes de morsures au lieu de les fabriquer
-avec des ronds. Étape 1 sur 4 faite — voir « Copier les vraies morsures » tout en bas. Les
-règles du jeu et les enregistrements de la voix attendent.
+avec des ronds. Étape 1 sur 4 faite — voir « Copier les vraies morsures » tout en bas.
+
+**L'ordre des priorités, donné par Fabien le 05/12/2026** (« le reste, on s'en fout un peu, on
+va se focaliser là-dessus, c'est le plus important ; ça, la musique ; et éventuellement, par la
+suite, on en fera une application, mais pas tout de suite ») :
+
+1. **Le mangeage du fromage** — le sujet du moment.
+2. **La musique** — le raccord de boucle que Fabien doit faire lui-même, et ce qui s'y rattache.
+3. Plus tard, peut-être : en faire une vraie application.
+
+Donc la voix du rat (les enregistrements) et les règles du jeu **ne sont plus la prochaine
+action** : ils attendent, même si tout est prêt côté code. Ne pas y revenir de soi-même.
 
 ## L'objectif d'avant (le jeu avec le rat), en attente
 
