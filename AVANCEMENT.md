@@ -5,6 +5,14 @@ Carnet de bord du projet : où on en est, ce qui est décidé, ce qui vient apr�
 
 ## Objectif du moment
 
+**Le mangeage du fromage, au plus près de la cassette** (05/12/2026). Fabien : « l'objectif est
+surtout de mettre en place le mangeage de fromage de manière optimale ». C'est la piste qui
+était gardée en réserve : copier les vraies silhouettes de morsures au lieu de les fabriquer
+avec des ronds. Étape 1 sur 4 faite — voir « Copier les vraies morsures » tout en bas. Les
+règles du jeu et les enregistrements de la voix attendent.
+
+## L'objectif d'avant (le jeu avec le rat), en attente
+
 **Un vrai jeu avec le rat, moins enfantin que l'original** (demandé le 12/11/2026). Fabien :
 « faire en sorte qu'il soit plus une présence qui pop de temps en temps, mais qui n'interrompt
 pas forcément le jeu […] il dirait juste stop dans certains cas […] sinon il ferait juste des
@@ -1298,3 +1306,66 @@ sur une seule rangée (368 px sur 956) à l'accueil comme en partie, la barre de
 pas de l'écran, aucune erreur JS (les seuls 404 sont les `.wav` du rat, qui n'existent pas
 encore). **Essayé par Fabien sur l'iPhone le 17/11/2026, en même temps que la v65 et la v66 :
 « ça marche »** — les trois boutons sont lisibles et utilisables dans la barre de partie.
+
+## Copier les vraies morsures : l'extraction marche (05/12/2026, étape 1 sur 4)
+
+Reprise de la piste gardée en réserve, à la demande de Fabien (« l'objectif est surtout de
+mettre en place le mangeage de fromage de manière optimale »).
+
+**L'outil** : `references/style/silhouettes.html` (local seulement, comme `mesure.js` —
+`references/` est hors du dépôt, donc rien de la cassette ne part sur GitHub). Il s'ouvre par le
+serveur de test (`http://localhost:8321/references/style/silhouettes.html`) et fait, pour chaque
+capture : masque de la pâte au seuil 45 % du niveau mesuré au centre, rebouchage des trous par
+remplissage du noir relié au bord de l'image, recherche des deux bords droits de la tranche
+(15e et 85e centile du premier pixel clair de chaque ligne), suivi du contour extérieur en
+marche de Moore, découpe en morsures des suites où le contour s'enfonce de plus de 1,2 % de la
+hauteur, rejet de celles qui touchent le haut ou le bas du cadre (coupées), puis
+rééchantillonnage à 40 points et normalisation à la demi-largeur de la morsure. Il affiche la
+capture annotée, la planche des silhouettes, et laisse tout dans `window.MORSURES`.
+
+**Ce qu'on peut mesurer et ce qu'on ne peut pas.** Seuls les bords gauche et droit servent :
+le haut et le bas de la tranche sont coupés par le cadre sur toutes les captures. Et la méthode
+ne tient que tant que la tranche est presque entière : sur `partie/02`, `04` à `09`, il n'y a
+plus de bord droit à retrouver et ce qui reste n'est plus une morsure mais une étoile — ces
+captures donnent n'importe quoi (contour de 14 points, pâte mesurée à 0) et sont écartées de la
+liste. Source retenue : les huit captures de `references/debut/` plus `partie/01` et `03`, soit
+**20 morsures entières**.
+
+**Ce que ça donne** (hauteur de tranche = 1186 px sur ces captures, bords à x = 548 et 2028,
+soit 1,25 hauteur de large — cohérent avec le 1,28 relevé en v51) :
+
+- **Largeur** : médiane 0,339 H (de 0,312 à 0,617 ; le 0,617 est une zone où plusieurs crocs ont
+  fusionné).
+- **Profondeur / largeur** : médiane 0,51 (de 0,25 à 1,65).
+- **Nombre de lobes** (maxima locaux du contour au-delà d'un quart de la demi-largeur) :
+  2,2,2,2,4,2,3,2,4,2,1,2,1,2,1,2,1,2,2,1 — médiane 2, mais **un quart n'a qu'un seul lobe et
+  deux en ont quatre**.
+
+**Ce que ça change, et c'est le point.** Notre croc est *toujours* deux grands ronds égaux
+soudés côte à côte. La cassette, elle, fait un gros lobe seul une fois sur quatre, deux lobes
+**de tailles différentes** le plus souvent, et parfois trois ou quatre bosses en chou-fleur.
+C'est visible à l'œil nu sur `debut/01.jpg` : la morsure de gauche est un grand lobe avec un
+épaulement, celle de droite un grand lobe plus un petit lobe secondaire bien marqué. C'est
+vraisemblablement ce que Fabien n'arrivait pas à retrouver (« je comprends pas pourquoi on
+arrive pas à copier l'inspiration du jeu »).
+
+**Question restée ouverte, à ne pas trancher à la légère** : la v51 avait mesuré une morsure à
+0,295 H de large et 0,113 de profond (p/l 0,38), et en avait conclu « morsures : déjà justes ».
+Ici je trouve 0,339 de large et un p/l de 0,51, donc une profondeur médiane de 0,17 H — une fois
+et demie la nôtre. Les deux mesures ne portent peut-être pas sur la même chose : une **zone
+rongée** de `debut/` a pu recevoir plusieurs crocs, alors que la v51 mesurait deux morsures
+choisies. Il ne faut pas grossir nos crocs sur cette base seule : c'est le nombre de crocs qui
+mange la tranche, et le calage de fin de partie en dépend.
+
+**La suite, dans l'ordre** (la mécanique d'accueil existe déjà : `p.contour` dans
+`shapeTemplate`, polygone compté par `forCellsIn`/`dansPoly`, trous ouverts par `dansCroc`) :
+
+2. Sortir les 20 contours de la page (`window.MORSURES`) et les mettre en données dans
+   `js/app.js` — des nombres, pas d'image. Écarter les zones fusionnées (largeur > 0,45 H).
+3. `tirerForme` en tire un au hasard, retourné une fois sur deux, légèrement tourné, et la
+   fabrication par ronds ne sert plus que de secours.
+4. Contrôler : `traitsDroits` (aucun trait droit), `banc`/`fin8` (dernier morceau ≈ 1,5 croc,
+   centré), et planche côte à côte avec `references/partie/`.
+
+Rien de tout ça n'est fait : à ce stade seul l'outil existe et les silhouettes sont mesurées.
+Aucun fichier de l'appli n'a été touché, donc `VERSION` n'a pas bougé (v67).
